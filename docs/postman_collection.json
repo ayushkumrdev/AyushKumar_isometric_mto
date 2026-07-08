@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "IsoMTO API",
+    "description": "Isometric drawing to Material Take-Off. Upload a drawing, poll the job, download CSV/Excel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "job_id", "value": "paste-job-id-from-upload-response" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health",
+        "description": "Liveness check. Also reports which extraction provider is active (gemini or mock)."
+      }
+    },
+    {
+      "name": "Upload drawing",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/upload",
+        "description": "Multipart upload of one PNG/JPG/PDF isometric (max 20 MB). Returns { job_id, status }.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": "../samples/sample_iso_clean.png" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get MTO (poll)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/mto/{{job_id}}",
+        "description": "Returns job status (queued | processing | done | error) and the validated MTO JSON when done."
+      }
+    },
+    {
+      "name": "Download CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/mto/{{job_id}}/csv"
+      }
+    },
+    {
+      "name": "Download Excel",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/mto/{{job_id}}/xlsx"
+      }
+    }
+  ]
+}

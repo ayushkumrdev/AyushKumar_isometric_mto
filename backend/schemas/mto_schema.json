@@ -1,0 +1,567 @@
+{
+  "extraction_contract": {
+    "$defs": {
+      "Box": {
+        "description": "One detected symbol instance. box_2d is [y_min, x_min, y_max, x_max]\nnormalized to 0-1000 over the processed image (Gemini convention).",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/$defs/Category"
+          },
+          "box_2d": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Box 2D",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "category",
+          "box_2d"
+        ],
+        "title": "Box",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "PIPE",
+          "FITTING",
+          "FLANGE",
+          "VALVE",
+          "GASKET",
+          "BOLT",
+          "SUPPORT",
+          "INSTRUMENT",
+          "OTHER"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "DrawingMeta": {
+        "properties": {
+          "drawing_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Drawing No"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision"
+          },
+          "line_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Line Number"
+          },
+          "nps": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Nps"
+          },
+          "material_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Material Class"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
+          }
+        },
+        "title": "DrawingMeta",
+        "type": "object"
+      },
+      "ExtractedItem": {
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/Category"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "size_nps": {
+            "default": "",
+            "title": "Size Nps",
+            "type": "string"
+          },
+          "schedule_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schedule Rating"
+          },
+          "material_spec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Material Spec"
+          },
+          "end_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End Type"
+          },
+          "quantity": {
+            "default": 1,
+            "title": "Quantity",
+            "type": "number"
+          },
+          "unit": {
+            "default": "EA",
+            "title": "Unit",
+            "type": "string"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Length M"
+          },
+          "confidence": {
+            "default": 0.5,
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "remarks": {
+            "default": "",
+            "title": "Remarks",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "description"
+        ],
+        "title": "ExtractedItem",
+        "type": "object"
+      }
+    },
+    "description": "Raw output contract for the vision model (also the Gemini response schema).",
+    "properties": {
+      "drawing_meta": {
+        "$ref": "#/$defs/DrawingMeta"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/$defs/ExtractedItem"
+        },
+        "title": "Items",
+        "type": "array"
+      },
+      "detections": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Box"
+        },
+        "title": "Detections",
+        "type": "array"
+      },
+      "field_welds": {
+        "default": 0,
+        "title": "Field Welds",
+        "type": "integer"
+      },
+      "notes": {
+        "default": "",
+        "title": "Notes",
+        "type": "string"
+      }
+    },
+    "required": [
+      "drawing_meta",
+      "items"
+    ],
+    "title": "Extraction",
+    "type": "object"
+  },
+  "api_result": {
+    "$defs": {
+      "Box": {
+        "description": "One detected symbol instance. box_2d is [y_min, x_min, y_max, x_max]\nnormalized to 0-1000 over the processed image (Gemini convention).",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/$defs/Category"
+          },
+          "box_2d": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Box 2D",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "category",
+          "box_2d"
+        ],
+        "title": "Box",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "PIPE",
+          "FITTING",
+          "FLANGE",
+          "VALVE",
+          "GASKET",
+          "BOLT",
+          "SUPPORT",
+          "INSTRUMENT",
+          "OTHER"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "DrawingMeta": {
+        "properties": {
+          "drawing_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Drawing No"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision"
+          },
+          "line_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Line Number"
+          },
+          "nps": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Nps"
+          },
+          "material_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Material Class"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Service"
+          }
+        },
+        "title": "DrawingMeta",
+        "type": "object"
+      },
+      "MtoItem": {
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/Category"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "size_nps": {
+            "default": "",
+            "title": "Size Nps",
+            "type": "string"
+          },
+          "schedule_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Schedule Rating"
+          },
+          "material_spec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Material Spec"
+          },
+          "end_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End Type"
+          },
+          "quantity": {
+            "default": 1,
+            "title": "Quantity",
+            "type": "number"
+          },
+          "unit": {
+            "default": "EA",
+            "title": "Unit",
+            "type": "string"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Length M"
+          },
+          "confidence": {
+            "default": 0.5,
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "remarks": {
+            "default": "",
+            "title": "Remarks",
+            "type": "string"
+          },
+          "item_no": {
+            "title": "Item No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "description",
+          "item_no"
+        ],
+        "title": "MtoItem",
+        "type": "object"
+      },
+      "MtoSummary": {
+        "properties": {
+          "total_pipe_length_m": {
+            "default": 0,
+            "title": "Total Pipe Length M",
+            "type": "number"
+          },
+          "fittings": {
+            "default": 0,
+            "title": "Fittings",
+            "type": "integer"
+          },
+          "flanges": {
+            "default": 0,
+            "title": "Flanges",
+            "type": "integer"
+          },
+          "valves": {
+            "default": 0,
+            "title": "Valves",
+            "type": "integer"
+          },
+          "gaskets": {
+            "default": 0,
+            "title": "Gaskets",
+            "type": "integer"
+          },
+          "bolt_sets": {
+            "default": 0,
+            "title": "Bolt Sets",
+            "type": "integer"
+          },
+          "supports": {
+            "default": 0,
+            "title": "Supports",
+            "type": "integer"
+          },
+          "field_welds": {
+            "default": 0,
+            "title": "Field Welds",
+            "type": "integer"
+          }
+        },
+        "title": "MtoSummary",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "drawing_meta": {
+        "$ref": "#/$defs/DrawingMeta"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/$defs/MtoItem"
+        },
+        "title": "Items",
+        "type": "array"
+      },
+      "summary": {
+        "$ref": "#/$defs/MtoSummary"
+      },
+      "detections": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Box"
+        },
+        "title": "Detections",
+        "type": "array"
+      },
+      "source": {
+        "enum": [
+          "gemini",
+          "mock"
+        ],
+        "title": "Source",
+        "type": "string"
+      },
+      "warnings": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
+      }
+    },
+    "required": [
+      "drawing_meta",
+      "items",
+      "summary",
+      "source"
+    ],
+    "title": "MtoResult",
+    "type": "object"
+  }
+}
